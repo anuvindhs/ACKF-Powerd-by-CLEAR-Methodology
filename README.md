@@ -3,6 +3,13 @@
 
 # ACKF-Powerd-by-CLEAR-Methodology
 
+<div  align="center">
+
+![Author](https://img.shields.io/badge/Author-Anuvindh_Sankaravilasam-blue)   ![Version](https://img.shields.io/badge/Version-1.0-green)   ![visitors](https://visitor-badge.laobi.icu/badge?page_id=https%3A%2F%2Fgithub.com%2Fanuvindhs%2FACKF-Powerd-by-CLEAR-Methodology%2F&left_text=visitors&left_color=%235c5c5c&right_color=%23ffae00&logo=github) [![Site](https://img.shields.io/badge/Site-ACKF_Powered_by_CLEAR™️-green?ogo=google-chrome&logoColor=white)](https://aws.anuvindh.com)  
+
+</div>
+
+</br>
   
 > A structured learning methodology and Advanced Certification Knowledge Framework for understanding, applying, and recalling Learning concepts before you sit for a certification exam.
 
@@ -11,7 +18,8 @@
 <div  align="center">
 
   Website : [aws.anuvindh.com](https://aws.anuvindh.com)
-
+  </br>
+  </br>
 </div>
 
   
@@ -51,6 +59,9 @@ The CLEAR™ Method is a five-stage learning methodology designed to move candid
  While the sources focus on the functional application of these pillars, they align with the CLEAR acronym as follows:
 
 #### The 5 Knowledge Pillars of CLEAR
+
+![engine](./assets/EngineCLEAR.png)
+ 
 > C — Compare: This stage focuses on the ability to compare similar services.
 
 In the exam, you often have to distinguish between services that seem to do the same thing; this pillar ensures you understand the nuances between them.
@@ -68,7 +79,6 @@ You must be able to visualize exactly where a service fits within a cloud enviro
 
 The goal is to ensure you have achieved "exam-ready recall" so you can confidently apply concepts during the certification exam
 
-![engine](./assets/EngineCLEAR.png)
 
 ### 4. Strategic Benefits and Learning Outcomes
 
@@ -86,4 +96,5 @@ The transition from a student to a Certified AWS Architect requires a fundamenta
 By applying this rigorous, repeatable methodology to every AWS service, candidates move **away from the chaos** of fragmented sources and toward a cohesive, **structured mastery**. This methodology ensures that when you sit for your examination, you are not merely hoping to remember you are **executing a proven system of architectural validation**.
 
 
-
+## How to Cite This Framework
+[Coming soon]
