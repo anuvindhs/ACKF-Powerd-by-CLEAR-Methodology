@@ -62,22 +62,36 @@ The CLEAR™ Method is a five-stage learning methodology designed to move candid
 
 ![engine](./assets/EngineCLEAR.png)
  
-> C — Compare: This stage focuses on the ability to compare similar services.
+<details>
+  <summary> C — Compare: This stage focuses on the ability to compare similar services. </summary>
 
 In the exam, you often have to distinguish between services that seem to do the same thing; this pillar ensures you understand the nuances between them.
+</details>
 
-> L — Limitations: This involves identifying and remembering service limitations.
+
+<details>
+  <summary> L — Limitations: This involves identifying and remembering service limitations. </summary>
 
 Knowing what a service cannot do is often just as important as knowing what it can do, as limitations are frequently used as "distractors" in exam questions.
-> E — Exam Factors: This stage is dedicated to identifying exam decision factors
+</details>
+
+<details>
+  <summary> E — Exam Factors: This stage is dedicated to identifying exam decision factors </summary>
 
 These are the specific "triggers" or criteria in a scenario that determine why one service is the correct choice over another (e.g., cost-effectiveness vs. high availability).
-> A — Architecture: This pillar ensures a deep understanding of architecture placement
+</details>
+
+<details>
+  <summary> A — Architecture: This pillar ensures a deep understanding of architecture placement </summary>
 
 You must be able to visualize exactly where a service fits within a cloud environment and how it interacts with other components in a well-architected design.
-> R — Review and Recall: This final stage is used to validate whether a topic is fully understood and to review large amounts of content efficiently
+</details>
+
+<details>
+  <summary> R — Review and Recall: This final stage is used to validate whether a topic is fully understood and to review large amounts of content efficiently </summary>
 
 The goal is to ensure you have achieved "exam-ready recall" so you can confidently apply concepts during the certification exam
+</details>
 
 
 ### 4. Strategic Benefits and Learning Outcomes
