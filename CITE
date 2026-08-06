@@ -1,0 +1,20 @@
+## Suggested Citation
+
+```text
+Sankaravilasam, A. (2026). ACKF Powered by the CLEAR Methodology:
+A structured framework for advanced AWS certification learning.
+Version 1.0.
+```
+
+## BibTeX
+
+```bibtex
+@misc{Sankaravilasam2026ACKFCLEAR,
+  author       = {Anuvindh Sankaravilasam},
+  title        = {ACKF Powered by the CLEAR Methodology},
+  year         = {2026},
+  version      = {1.0},
+  url          = {https://aws.anuvindh.com},
+  note         = {A structured framework for advanced AWS certification learning}
+}
+```
