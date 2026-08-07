@@ -39,7 +39,7 @@ The framework is powered by the **CLEAR™ Methodology**:
 
 ACKF does not replace AWS documentation, whitepapers, practical labs, training courses, or hands-on experience. It provides a structure for connecting information collected from those sources.
 
-[![ACKF](./assets/ACKF.png)](https://aws.anuvindh.com/)
+![ACKF](./assets/ACKF.png)
 
 
 ---
@@ -60,7 +60,7 @@ The issue is not always access to information. The challenge is building a relia
 
 ACKF provides that structure by applying the same learning categories to every AWS service.
 
-[![Why ACKF](./assets/why.png)](https://aws.anuvindh.com/)
+![Why ACKF](./assets/why.png)
 
 
 ---
@@ -77,8 +77,7 @@ It organises AWS service knowledge into five areas that reflect common certifica
 4. Understanding architectural placement
 5. Reviewing and recalling information efficiently
 
-[![CLEAR](./assets/CLEAR.png)](https://aws.anuvindh.com/)
-
+![CLEAR](./assets/CLEAR.png)
 
 ---
 
@@ -99,6 +98,8 @@ The progression can be represented as:
 ```text
 Differentiate → Eliminate → Decide → Position → Retrieve
 ```
+![CLEAR](./assets/CLEAR-Method.png)
+
 
 The pillars were selected to support architectural decision-making rather than simple feature memorisation.
 
@@ -117,7 +118,7 @@ CLEAR itself should be evaluated separately through practical use, learner feedb
 
 ## 5. The Five CLEAR™ Knowledge Pillars
 
-[![CLEAR Engine](./assets/EngineCLEAR.png)](https://aws.anuvindh.com/)
+![CLEAR Engine](./assets/EngineCLEAR.png)
 
 ### C — Compare
 
@@ -166,7 +167,7 @@ A practical example demonstrates how the five pillars can be applied to one AWS 
 [🌐 Visit ACKF Site to see how CLEAR is used for S3](https://aws.anuvindh.com/cert/SAP/service/amazon-s3)
 
 
-[![Example](./assets/S3-CLEAR.png)](https://aws.anuvindh.com/cert/SAP/service/amazon-s3)
+![Example](./assets/S3-CLEAR.png)
 ---
 
 # 7. Practical Application and Personal Evidence
@@ -186,7 +187,7 @@ This approach supported my preparation for successfully completed AWS certificat
 
 ## Certifications
 
-Add official credential links below:
+Added official credential links :
 
 * [AWS Certified Solutions Architect – Professional](https://www.credly.com/users/anuvindh-sankaravilasam/badges/credly)
 * [AWS Certified Solutions Architect – Associate](https://www.credly.com/users/anuvindh-sankaravilasam/badges/credly)
