@@ -187,7 +187,7 @@ This approach supported my preparation for successfully completed AWS certificat
 
 ## Certifications
 
-Add official credential links below:
+Added official credential links :
 
 * [AWS Certified Solutions Architect – Professional](https://www.credly.com/users/anuvindh-sankaravilasam/badges/credly)
 * [AWS Certified Solutions Architect – Associate](https://www.credly.com/users/anuvindh-sankaravilasam/badges/credly)
