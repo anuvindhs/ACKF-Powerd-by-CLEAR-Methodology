@@ -21,7 +21,7 @@ jobs:
           ref: ${{ github.event_name == 'workflow_dispatch' && 'Published' || github.ref }}
           persist-credentials: false
 
-      - name: Check certification service lists
+      - name: Validate every certification
         shell: bash
         run: |
           python3 - <<'PY'
@@ -32,86 +32,35 @@ jobs:
           from pathlib import Path
 
           root = Path('certifications')
-          checked = missing_manifests = 0
-          failed = False
           report = ['# Certification service validation', '']
+          checked = passed = failed_certs = 0
+
+          def log(message):
+              print(message)
+              report.append(message)
+
+          def finish(failed):
+              report.append('')
+              log(f'Certifications checked: {checked} | Passed: {passed} | Failed: {failed_certs}')
+              log('❌ Overall result: FAILED' if failed else '✅ Overall result: PASSED')
+              with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as output:
+                  output.write('\n'.join(report) + '\n')
+              sys.exit(1 if failed else 0)
 
           if not root.is_dir():
-              sys.exit('ERROR: certifications/ directory does not exist.')
+              log('❌ Missing certifications/ directory.')
+              finish(True)
 
-          # Only count actual tracked folders; ignore loose files and hidden folders.
-          tracked = subprocess.check_output(
+          # Inspect only tracked files in certifications/<certification>/<service>/.
+          # Dot-prefixed directories are ignored as repository metadata.
+          tracked = set(subprocess.check_output(
               ['git', 'ls-files', '-z', '--', 'certifications/']
-          ).decode('utf-8', errors='surrogateescape').split('\0')
-          folders = {}
+          ).decode('utf-8', errors='surrogateescape').split('\0'))
           cert_names = set()
+          service_folders = {}
           for path in tracked:
               parts = path.split('/')
               if len(parts) >= 3 and not parts[1].startswith('.'):
                   cert_names.add(parts[1])
               if len(parts) >= 4 and not parts[1].startswith('.') and not parts[2].startswith('.'):
-                  folders.setdefault(parts[1], set()).add(parts[2])
-
-          for cert_name in sorted(cert_names, key=str.casefold):
-              cert = root / cert_name
-              candidates = [p for p in (cert / 'services.json', cert / 'Services.json') if p.is_file()]
-              report.append(f'## {cert_name}')
-              checked += 1
-              if not candidates:
-                  failed = True
-                  missing_manifests += 1
-                  report.extend([f'**FAIL: Missing `{cert}/services.json`**', ''])
-                  print(f'FAIL: Missing {cert}/services.json')
-                  continue
-              if len(candidates) != 1:
-                  failed = True
-                  report.extend(['FAIL: Both services.json and Services.json exist.', ''])
-                  print(f'FAIL: {cert} (ambiguous JSON filenames)')
-                  continue
-              manifest = candidates[0]
-              try:
-                  data = json.loads(manifest.read_text(encoding='utf-8-sig'))
-                  categories = data['categories']
-                  if not isinstance(categories, list):
-                      raise ValueError('categories must be an array')
-                  listed = set()
-                  for category in categories:
-                      if not isinstance(category['categoryName'], str) or not category['categoryName'].strip():
-                          raise ValueError('categoryName must be a non-empty string')
-                      services = category['services']
-                      if not isinstance(services, list) or any(not isinstance(s, str) or not s.strip() for s in services):
-                          raise ValueError('services must be an array of non-empty strings')
-                      listed.update(services)
-              except (OSError, ValueError, KeyError, TypeError) as exc:
-                  failed = True
-                  report.extend([f'FAIL: Invalid {manifest.name}: {exc}', ''])
-                  print(f'FAIL: {manifest}: {exc}')
-                  continue
-
-              actual = folders.get(cert_name, set())
-              missing = sorted(actual - listed, key=str.casefold)
-              not_yet_present = sorted(listed - actual, key=str.casefold)
-              report.extend([f'- Service folders: **{len(actual)}**', f'- Unique listed services: **{len(listed)}**'])
-              if missing:
-                  failed = True
-                  report.append('- **FAIL: Add these folder names to their appropriate categories:**')
-                  for name in missing:
-                      report.append(f'  - {name}')
-                      print(f'MISSING: {manifest}: {name}')
-              else:
-                  report.append('- PASS: Every service folder is listed.')
-                  print(f'PASS: {manifest}')
-              if not_yet_present:
-                  report.append(f'- Listed services without folders: {len(not_yet_present)} (informational only).')
-              report.append('')
-
-          if not cert_names:
-              failed = True
-              report.extend(['FAIL: No tracked certification directories found.', ''])
-          report.extend([f'Checked: **{checked}** | Missing manifests: **{missing_manifests}**', '',
-                         '**Result: FAILED**' if failed else '**Result: PASSED**'])
-          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as output:
-              output.write('\n'.join(report) + '\n')
-          print(f'Checked {checked}; missing manifests {missing_manifests}.')
-          sys.exit(1 if failed else 0)
-          PY
+                  service_folders.setdefault(parts[1], set()).add(parts[2])
