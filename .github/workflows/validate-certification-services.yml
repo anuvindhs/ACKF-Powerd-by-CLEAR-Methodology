@@ -10,57 +10,57 @@ permissions:
   contents: read
 
 jobs:
-  validate-services:
-    name: Validate services.json against certification folders
+  discover:
+    name: Discover certification folders
     runs-on: ubuntu-latest
+    outputs:
+      certs: ${{ steps.discover.outputs.certs }}
+      sha: ${{ steps.discover.outputs.sha }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
-          # PR: check the proposed merge result; manual: check Published.
-          ref: ${{ github.event_name == 'workflow_dispatch' && 'Published' || github.ref }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'Published' || github.sha }}
           persist-credentials: false
-
-      - name: Validate every certification
+      - name: Find certifications
+        id: discover
         shell: bash
         run: |
           python3 - <<'PY'
-          import json
-          import os
-          import subprocess
-          import sys
+          import json, os, subprocess, sys
           from pathlib import Path
-
-          root = Path('certifications')
-          report = ['# Certification service validation', '']
-          checked = passed = failed_certs = 0
-
-          def log(message):
+          paths = subprocess.check_output(
+              ['git','ls-files','-z','--','certifications/']
+          ).decode('utf-8', errors='surrogateescape').split('\0')
+          certs = sorted({
+              parts[1] for path in paths
+              if len(parts := path.split('/')) >= 3
+              and not parts[1].startswith('.')
+          }, key=str.casefold)
+          if not Path('certifications').is_dir() or not certs:
+              message = '❌ No tracked certification folders found under certifications/'
               print(message)
-              report.append(message)
+              with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+                  f.write(message + '\n')
+              sys.exit(1)
+          sha = subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip()
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('certs=' + json.dumps(certs) + '\nsha=' + sha + '\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+              f.write(f'## ✅ Discovered {len(certs)} certifications\n\n')
+              for cert in certs:
+                  print(f'✅ {cert}')
+                  f.write(f'- {cert}\n')
+          PY
 
-          def finish(failed):
-              report.append('')
-              log(f'Certifications checked: {checked} | Passed: {passed} | Failed: {failed_certs}')
-              log('❌ Overall result: FAILED' if failed else '✅ Overall result: PASSED')
-              with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as output:
-                  output.write('\n'.join(report) + '\n')
-              sys.exit(1 if failed else 0)
-
-          if not root.is_dir():
-              log('❌ Missing certifications/ directory.')
-              finish(True)
-
-          # Inspect only tracked files in certifications/<certification>/<service>/.
-          # Dot-prefixed directories are ignored as repository metadata.
-          tracked = set(subprocess.check_output(
-              ['git', 'ls-files', '-z', '--', 'certifications/']
-          ).decode('utf-8', errors='surrogateescape').split('\0'))
-          cert_names = set()
-          service_folders = {}
-          for path in tracked:
-              parts = path.split('/')
-              if len(parts) >= 3 and not parts[1].startswith('.'):
-                  cert_names.add(parts[1])
-              if len(parts) >= 4 and not parts[1].startswith('.') and not parts[2].startswith('.'):
-                  service_folders.setdefault(parts[1], set()).add(parts[2])
+  validate-certification:
+    name: Validate ${{ matrix.cert }}
+    needs: discover
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cert: ${{ fromJSON(needs.discover.outputs.certs) }}
+    env:
+      CERT_NAME: ${{ matrix.cert }}
+    steps:
