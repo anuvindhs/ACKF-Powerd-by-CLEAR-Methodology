@@ -1,0 +1,66 @@
+name: Validate Certification Services
+
+on:
+  pull_request:
+    branches: [Published]
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-services:
+    name: Validate services.json against certification folders
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # PR: check the proposed merge result; manual: check Published.
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'Published' || github.ref }}
+          persist-credentials: false
+
+      - name: Validate every certification
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          root = Path('certifications')
+          report = ['# Certification service validation', '']
+          checked = passed = failed_certs = 0
+
+          def log(message):
+              print(message)
+              report.append(message)
+
+          def finish(failed):
+              report.append('')
+              log(f'Certifications checked: {checked} | Passed: {passed} | Failed: {failed_certs}')
+              log('❌ Overall result: FAILED' if failed else '✅ Overall result: PASSED')
+              with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as output:
+                  output.write('\n'.join(report) + '\n')
+              sys.exit(1 if failed else 0)
+
+          if not root.is_dir():
+              log('❌ Missing certifications/ directory.')
+              finish(True)
+
+          # Inspect only tracked files in certifications/<certification>/<service>/.
+          # Dot-prefixed directories are ignored as repository metadata.
+          tracked = set(subprocess.check_output(
+              ['git', 'ls-files', '-z', '--', 'certifications/']
+          ).decode('utf-8', errors='surrogateescape').split('\0'))
+          cert_names = set()
+          service_folders = {}
+          for path in tracked:
+              parts = path.split('/')
+              if len(parts) >= 3 and not parts[1].startswith('.'):
+                  cert_names.add(parts[1])
+              if len(parts) >= 4 and not parts[1].startswith('.') and not parts[2].startswith('.'):
+                  service_folders.setdefault(parts[1], set()).add(parts[2])

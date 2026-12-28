@@ -1,0 +1,200 @@
+{
+  "categories": [
+    {
+      "categoryName": "Analytics",
+      "services": [
+        "Amazon Athena",
+        "Amazon EMR",
+        "Amazon Kinesis",
+        "Amazon MSK",
+        "Amazon OpenSearch Service",
+        "Amazon QuickSight",
+        "Amazon Redshift",
+        "AWS Data Exchange",
+        "AWS Data Pipeline",
+        "AWS Glue",
+        "AWS Lake Formation"
+      ]
+    },
+    {
+      "categoryName": "Application Integration",
+      "services": [
+        "Amazon AppFlow",
+        "Amazon EventBridge",
+        "Amazon MQ",
+        "Amazon SNS",
+        "Amazon SQS",
+        "AWS Step Functions"
+      ]
+    },
+    {
+      "categoryName": "AWS Cost Management",
+      "services": [
+        "AWS Budgets",
+        "AWS Cost and Usage Report",
+        "AWS Cost Explorer",
+        "AWS Savings Plans"
+      ]
+    },
+    {
+      "categoryName": "Compute",
+      "services": [
+        "Amazon EC2",
+        "Amazon EC2 Auto Scaling",
+        "AWS Batch",
+        "AWS Elastic Beanstalk",
+        "AWS Outposts",
+        "AWS Serverless Application Repository",
+        "AWS Wavelength",
+        "VMware Cloud on AWS"
+      ]
+    },
+    {
+      "categoryName": "Containers",
+      "services": [
+        "Amazon ECR",
+        "Amazon ECS",
+        "Amazon ECS Anywhere",
+        "Amazon EKS",
+        "Amazon EKS Distro"
+      ]
+    },
+    {
+      "categoryName": "Database",
+      "services": [
+        "Amazon Aurora",
+        "Amazon DocumentDB",
+        "Amazon DynamoDB",
+        "Amazon ElastiCache",
+        "Amazon Keyspaces",
+        "Amazon Neptune",
+        "Amazon RDS"
+      ]
+    },
+    {
+      "categoryName": "Developer Tools",
+      "services": [
+        "AWS X-Ray"
+      ]
+    },
+    {
+      "categoryName": "Front-End Web and Mobile",
+      "services": [
+        "Amazon API Gateway",
+        "AWS Amplify",
+        "AWS Device Farm"
+      ]
+    },
+    {
+      "categoryName": "Machine Learning",
+      "services": [
+        "Amazon Comprehend",
+        "Amazon Lex",
+        "Amazon Polly",
+        "Amazon Rekognition",
+        "Amazon SageMaker",
+        "Amazon Textract",
+        "Amazon Transcribe",
+        "Amazon Translate"
+      ]
+    },
+    {
+      "categoryName": "Management and Governance",
+      "services": [
+        "Amazon CloudWatch",
+        "Amazon Managed Grafana",
+        "Amazon Managed Service for Prometheus",
+        "AWS Auto Scaling",
+        "AWS CloudFormation",
+        "AWS CloudTrail",
+        "AWS Command Line Interface",
+        "AWS Compute Optimizer",
+        "AWS Config",
+        "AWS Control Tower",
+        "AWS Health Dashboard",
+        "AWS License Manager",
+        "AWS Management Console",
+        "AWS Organizations",
+        "AWS Proton",
+        "AWS Service Catalog",
+        "AWS Systems Manager",
+        "AWS Well-Architected Tool"
+      ]
+    },
+    {
+      "categoryName": "Media Services",
+      "services": [
+        "Amazon Kinesis Video Streams"
+      ]
+    },
+    {
+      "categoryName": "Migration and Transfer",
+      "services": [
+        "AWS Application Discovery Service",
+        "AWS Application Migration Service",
+        "AWS Database Migration Service",
+        "AWS DataSync",
+        "AWS Snow Family",
+        "AWS Transfer Family"
+      ]
+    },
+    {
+      "categoryName": "Networking and Content Delivery",
+      "services": [
+        "Amazon CloudFront",
+        "Amazon Route 53",
+        "Amazon VPC",
+        "AWS Client VPN",
+        "AWS Direct Connect",
+        "AWS Global Accelerator",
+        "AWS PrivateLink",
+        "AWS Site-to-Site VPN",
+        "AWS Transit Gateway",
+        "Elastic Load Balancing"
+      ]
+    },
+    {
+      "categoryName": "Security, Identity, and Compliance",
+      "services": [
+        "Amazon Cognito",
+        "Amazon Detective",
+        "Amazon GuardDuty",
+        "Amazon Inspector",
+        "Amazon Macie",
+        "AWS Artifact",
+        "AWS Certificate Manager",
+        "AWS CloudHSM",
+        "AWS Directory Service",
+        "AWS Firewall Manager",
+        "AWS IAM Identity Center",
+        "AWS Identity and Access Management",
+        "AWS Key Management Service",
+        "AWS Network Firewall",
+        "AWS Resource Access Manager",
+        "AWS Secrets Manager",
+        "AWS Security Hub",
+        "AWS Shield",
+        "AWS WAF"
+      ]
+    },
+    {
+      "categoryName": "Serverless",
+      "services": [
+        "AWS Fargate",
+        "AWS Lambda"
+      ]
+    },
+    {
+      "categoryName": "Storage",
+      "services": [
+        "Amazon EBS",
+        "Amazon EFS",
+        "Amazon FSx",
+        "Amazon S3",
+        "Amazon S3 Glacier",
+        "AWS Backup",
+        "AWS Storage Gateway"
+      ]
+    }
+  ]
+}
