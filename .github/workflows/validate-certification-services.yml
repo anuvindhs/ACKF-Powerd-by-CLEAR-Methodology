@@ -64,3 +64,169 @@ jobs:
     env:
       CERT_NAME: ${{ matrix.cert }}
     steps:
+      - name: Checkout exact discovered commit
+        id: checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.discover.outputs.sha }}
+          persist-credentials: false
+
+      - name: Prepare validation script
+        id: prepare
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/validate-cert.py" <<'PY'
+          import json, os, subprocess, sys
+          from pathlib import Path
+
+          name = os.environ['CERT_NAME']
+          cert = Path('certifications') / name
+          tracked = set(subprocess.check_output(
+              ['git','ls-files','-z','--','certifications/']
+          ).decode('utf-8', errors='surrogateescape').split('\0'))
+          actual = {
+              parts[2] for path in tracked
+              if len(parts := path.split('/')) >= 4
+              and parts[1] == name and not parts[2].startswith('.')
+          }
+          messages = []
+
+          def log(message):
+              print(message)
+              messages.append(message)
+
+          def finish(failed):
+              with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as output:
+                  output.write('\n'.join(messages) + '\n')
+              sys.exit(1 if failed else 0)
+
+          def load_manifest():
+              options = [
+                  p for p in (cert / 'services.json', cert / 'Services.json')
+                  if p.as_posix() in tracked and p.is_file() and not p.is_symlink()
+              ]
+              if not options:
+                  raise ValueError(f'Missing {cert}/services.json')
+              if len(options) != 1:
+                  raise ValueError(f'Both services.json and Services.json exist in {cert}')
+              manifest = options[0]
+              data = json.loads(manifest.read_text(encoding='utf-8-sig'))
+              categories = data['categories']
+              if not isinstance(categories, list):
+                  raise ValueError('categories must be an array')
+              listed = set()
+              for category in categories:
+                  if not isinstance(category['categoryName'], str) or not category['categoryName'].strip():
+                      raise ValueError('categoryName must be a non-empty string')
+                  services = category['services']
+                  if not isinstance(services, list) or any(
+                      not isinstance(s, str) or not s.strip() for s in services
+                  ):
+                      raise ValueError('services must be an array of non-empty strings')
+                  listed.update(services)
+              return manifest, listed
+
+          check = sys.argv[1]
+          if check == 'manifest':
+              log(f'## {name}')
+              try:
+                  manifest, _ = load_manifest()
+                  log(f'✅ Check 1 — Checking services.json: {manifest} is valid')
+                  finish(False)
+              except (OSError, ValueError, KeyError, TypeError) as exc:
+                  log(f'❌ Check 1 — Checking services.json: {exc}')
+                  finish(True)
+
+          if check == 'names':
+              try:
+                  _, listed = load_manifest()
+              except (OSError, ValueError, KeyError, TypeError) as exc:
+                  log(f'❌ Check 2 — Cannot compare folder names: {exc}')
+                  finish(True)
+              missing_json = sorted(actual - listed, key=str.casefold)
+              missing_folders = sorted(listed - actual, key=str.casefold)
+              failed = bool(missing_json or missing_folders)
+              if failed:
+                  log(f'❌ Check 2 — Folder names do not match services.json ({len(actual)} folders, {len(listed)} unique services)')
+                  for service in missing_json:
+                      log(f'- ❌ Folder missing from JSON: {cert}/{service}')
+                  for service in missing_folders:
+                      log(f'- ❌ JSON service has no matching folder: {cert}/{service}')
+              else:
+                  log(f'✅ Check 2 — All {len(actual)} folder names match services.json')
+              finish(failed)
+
+          if check == 'readme':
+              missing = []
+              results = []
+              for service in sorted(actual, key=str.casefold):
+                  folder = cert / service
+                  has_readme = folder.is_dir() and not folder.is_symlink() and any(
+                      p.name.casefold() == 'readme.md' and p.is_file()
+                      and not p.is_symlink() and p.as_posix() in tracked
+                      for p in folder.iterdir()
+                  )
+                  if has_readme:
+                      results.append(f'- ✅ README.md: {folder}')
+                  else:
+                      missing.append(service)
+                      results.append(f'- ❌ Missing README.md: {folder}/README.md')
+              if missing:
+                  log(f'❌ Check 3 — {len(missing)} of {len(actual)} service folders missing README.md')
+              else:
+                  log(f'✅ Check 3 — All {len(actual)} service folders contain README.md')
+              for result in results:
+                  log(result)
+              finish(bool(missing))
+
+          raise ValueError(f'Unknown check: {check}')
+          PY
+
+      - name: "Check 1 — services.json exists and is valid"
+        id: manifest
+        run: python3 "$RUNNER_TEMP/validate-cert.py" manifest
+
+      - name: "Check 2 — Folder names match services.json"
+        id: names
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' && steps.prepare.outcome == 'success' }}
+        run: python3 "$RUNNER_TEMP/validate-cert.py" names
+
+      - name: "Check 3 — README.md in every service folder"
+        id: readme
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' && steps.prepare.outcome == 'success' }}
+        run: python3 "$RUNNER_TEMP/validate-cert.py" readme
+
+      - name: Certification result
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          MANIFEST: ${{ steps.manifest.outcome }}
+          NAMES: ${{ steps.names.outcome }}
+          README: ${{ steps.readme.outcome }}
+        run: |
+          if [[ "$MANIFEST" == success && "$NAMES" == success && "$README" == success ]]; then
+            printf '✅ Certification PASSED: %s\n' "$CERT_NAME" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            printf '❌ Certification FAILED: %s\n' "$CERT_NAME" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+  validate-services:
+    # Stable required check name retained for branch rulesets.
+    name: Validate services.json against certification folders
+    needs: [discover, validate-certification]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Overall validation result
+        shell: bash
+        env:
+          DISCOVERY: ${{ needs.discover.result }}
+          VALIDATION: ${{ needs.validate-certification.result }}
+        run: |
+          if [[ "$DISCOVERY" == success && "$VALIDATION" == success ]]; then
+            echo "✅ Overall validation PASSED" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "❌ Overall validation FAILED" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
